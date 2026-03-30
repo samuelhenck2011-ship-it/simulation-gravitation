@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Simulation gravité</title>
+<style>
+  body { margin: 0; background: black; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+
+<canvas id="canvas"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// Soleil
+let sun = {
+    x: canvas.width / 2,
+    y: canvas.height / 2
+};
+
+// Objets
+let objects = [];
+let xspeed = [];
+let yspeed = [];
+
+for (let i = 0; i < 10; i++) {
+    objects.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height
+    });
+    xspeed.push(5);
+    yspeed.push(0.05);
+}
+
+// Déplacer le soleil avec la souris
+canvas.addEventListener("click", (e) => {
+    sun.x = e.clientX;
+    sun.y = e.clientY;
+});
+
+// Vérifie collision avec le soleil
+function verif(i) {
+    let obj = objects[i];
+    if (
+        obj.x > sun.x - 10 && obj.x < sun.x + 10 &&
+        obj.y > sun.y - 10 && obj.y < sun.y + 10
+    ) {
+        objects.splice(i, 1);
+        xspeed.splice(i, 1);
+        yspeed.splice(i, 1);
+    }
+}
+
+// Boucle principale
+function update() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Dessiner soleil
+    ctx.fillStyle = "yellow";
+    ctx.beginPath();
+    ctx.arc(sun.x, sun.y, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let i = 0; i < objects.length; i++) {
+        let obj = objects[i];
+
+        let dx = sun.x - obj.x;
+        let dy = sun.y - obj.y;
+
+        let distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance === 0) continue;
+
+        // Direction normalisée (plus simple que acos)
+        let ax = dx / distance;
+        let ay = dy / distance;
+
+        xspeed[i] += ax;
+        yspeed[i] += ay;
+
+        obj.x += xspeed[i];
+        obj.y += yspeed[i];
+
+        verif(i);
+
+        // Dessiner objet
+        ctx.fillStyle = "grey";
+        ctx.beginPath();
+        ctx.arc(obj.x, obj.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    requestAnimationFrame(update);
+}
+
+update();
+</script>
+
+</body>
+</html>
+
